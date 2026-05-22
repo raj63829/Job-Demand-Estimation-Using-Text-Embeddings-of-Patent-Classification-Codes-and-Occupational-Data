@@ -1,0 +1,22 @@
+Dataset: Job Demand Estimation Using Patent & Occupational Data
+Total Rows: 60000
+Total Columns: 17
+
+Columns:
+- record_id
+- patent_id
+- patent_year
+- cpc_code
+- cpc_description
+- job_title
+- task_description
+- embedding_similarity
+- yearly_patent_frequency
+- estimated_job_demand_score
+- employment_growth_rate
+- average_salary_usd
+- required_education
+- country_region
+- technology_domain
+- job_relevance_type
+- created_at

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Dataset Browser{% endblock %}
+{% block page_title %}Dataset Browser{% endblock %}
+
+{% block content %}
+
+<!-- Filter Bar -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-6 col-lg-2">
+        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search jobs, CPC codes..."/>
+      </div>
+      <div class="col-md-6 col-lg-2">
+        <select name="tech_domain" class="form-select form-select-sm">
+          <option value="">All Domains</option>
+          {% for td in tech_domains %}<option value="{{ td }}" {% if td == selected_tech %}selected{% endif %}>{{ td }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 col-lg-2">
+        <select name="country" class="form-select form-select-sm">
+          <option value="">All Countries</option>
+          {% for c in countries %}<option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 col-lg-2">
+        <select name="education" class="form-select form-select-sm">
+          <option value="">All Education</option>
+          {% for e in educations %}<option value="{{ e }}" {% if e == selected_education %}selected{% endif %}>{{ e }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 col-lg-2">
+        <select name="year" class="form-select form-select-sm">
+          <option value="">All Years</option>
+          {% for y in years %}<option value="{{ y }}" {% if y|stringformat:"s" == selected_year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 col-lg-2 d-flex gap-1">
+        <button type="submit" class="btn btn-primary btn-sm flex-fill">Filter</button>
+        <a href="{% url 'dataset_app:list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Results Info -->
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <small class="text-muted">Showing <strong>{{ page_obj.start_index }}-{{ page_obj.end_index }}</strong> of <strong>{{ total_records }}</strong> records</small>
+  <a href="{% url 'dataset_app:import' %}" class="btn btn-sm btn-outline-primary">
+    <i class="fas fa-upload me-1"></i>Import CSV
+  </a>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Job Title</th><th>Tech Domain</th>
+          <th>Country</th><th>Year</th>
+          <th>Demand Score</th><th>Salary (USD)</th>
+          <th>Relevance</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in page_obj %}
+        <tr>
+          <td class="text-muted small">{{ rec.record_id }}</td>
+          <td class="fw-semibold">{{ rec.job_title }}</td>
+          <td><span class="badge bg-primary-subtle text-primary">{{ rec.technology_domain }}</span></td>
+          <td>{{ rec.country_region }}</td>
+          <td>{{ rec.patent_year }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-1">
+              <div class="progress flex-grow-1" style="height:5px;min-width:45px;">
+                <div class="progress-bar {% if rec.estimated_job_demand_score >= 0.5 %}bg-success{% else %}bg-warning{% endif %}"
+                     style="width:{% widthratio rec.estimated_job_demand_score 1 100 %}%"></div>
+              </div>
+              <small>{{ rec.estimated_job_demand_score|floatformat:3 }}</small>
+            </div>
+          </td>
+          <td>${{ rec.average_salary_usd|floatformat:"0" }}</td>
+          <td>
+            {% if rec.job_relevance_type == "Core" %}
+              <span class="badge bg-success-subtle text-success">Core</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary">{{ rec.job_relevance_type }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'dataset_app:detail' rec.pk %}" class="btn btn-xs btn-outline-info" style="font-size:.72rem;padding:.2rem .5rem;">
+                <i class="fas fa-eye"></i>
+              </a>
+              <form method="post" action="{% url 'dataset_app:delete' rec.pk %}" onsubmit="return confirm('Delete this record?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-xs btn-outline-danger" style="font-size:.72rem;padding:.2rem .5rem;">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No records found. <a href="{% url 'dataset_app:import' %}">Import CSV first.</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="card-footer bg-transparent d-flex justify-content-center">
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page=1{% if filter_query %}&{{ filter_query }}{% endif %}">&laquo;</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if filter_query %}&{{ filter_query }}{% endif %}">&lsaquo;</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if filter_query %}&{{ filter_query }}{% endif %}">&rsaquo;</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if filter_query %}&{{ filter_query }}{% endif %}">&raquo;</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

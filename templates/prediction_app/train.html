@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Train Models{% endblock %}
+{% block page_title %}Train ML Models{% endblock %}
+{% block content %}
+
+{% if messages %}
+  {% for msg in messages %}
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+{% endif %}
+
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header fw-semibold">
+        <i class="fas fa-cogs me-2 text-primary"></i>Machine Learning Model Training
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">
+          Trains <strong>6 classifiers</strong> on the 60k-row dataset to predict whether a job has
+          <em>High Demand</em> or <em>Low Demand</em> based on patent and occupational features.
+        </p>
+
+        <h6 class="fw-semibold mb-2">Models that will be trained:</h6>
+        <div class="row g-2 mb-3">
+          {% for name in training_models %}
+          <div class="col-6 col-md-4">
+            <div class="d-flex align-items-center gap-2 p-2 rounded border bg-light">
+              <i class="fas fa-robot text-primary" style="font-size:.85rem;"></i>
+              <small class="fw-semibold">{{ name }}</small>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <h6 class="fw-semibold mb-2">Features used:</h6>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for f in training_features %}
+          <span class="badge bg-secondary-subtle text-secondary">{{ f }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="alert alert-warning small d-flex align-items-start gap-2">
+          <i class="fas fa-clock mt-1"></i>
+          <span>Training may take <strong>1–3 minutes</strong> on 60,000 rows. Please wait after clicking.</span>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary w-100" id="trainBtn">
+            <i class="fas fa-play me-2"></i>Start Training
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelector('form').addEventListener('submit', function() {
+  const btn = document.getElementById('trainBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Training… please wait';
+});
+</script>
+{% endblock %}

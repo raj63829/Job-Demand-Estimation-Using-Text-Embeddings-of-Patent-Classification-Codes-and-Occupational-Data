@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – JobDemand AI{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── KPI Row ────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:#EEF2FF;">
+        <i class="fas fa-database" style="color:#4F46E5;"></i>
+      </div>
+      <div>
+        <div class="kpi-value">{{ kpis.total_records|floatformat:"0" }}</div>
+        <div class="kpi-label">Total Records</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:#F0FDF4;">
+        <i class="fas fa-dollar-sign" style="color:#10B981;"></i>
+      </div>
+      <div>
+        <div class="kpi-value">{{ kpis.avg_salary }}</div>
+        <div class="kpi-label">Avg Salary</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:#FEF3C7;">
+        <i class="fas fa-arrow-trend-up" style="color:#F59E0B;"></i>
+      </div>
+      <div>
+        <div class="kpi-value">{{ kpis.avg_growth }}</div>
+        <div class="kpi-label">Avg Growth Rate</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:#FDF4FF;">
+        <i class="fas fa-microchip" style="color:#7C3AED;"></i>
+      </div>
+      <div>
+        <div class="kpi-value">{{ kpis.tech_domains }}</div>
+        <div class="kpi-label">Tech Domains</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Action Bar ───────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card p-3 d-flex flex-row align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h6 class="mb-0 fw-semibold">Quick Actions</h6>
+        <small class="text-muted">Import data, train models, or make a prediction</small>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'dataset_app:import' %}" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-upload me-1"></i>Import CSV
+        </a>
+        <a href="{% url 'prediction_app:train' %}" class="btn btn-sm btn-primary">
+          <i class="fas fa-cogs me-1"></i>Train Models
+        </a>
+        <a href="{% url 'prediction_app:predict' %}" class="btn btn-sm btn-outline-secondary">
+          <i class="fas fa-magic me-1"></i>Predict Demand
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts Row 1 ───────────────────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-chart-pie me-2 text-primary"></i>Technology Domain Distribution
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <img src="data:image/png;base64,{{ charts.tech_pie }}" class="chart-img" alt="Tech Pie"/>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-chart-bar me-2 text-success"></i>Average Salary by Technology
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <img src="data:image/png;base64,{{ charts.salary_bar }}" class="chart-img" alt="Salary Bar"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts Row 2 ───────────────────────────────────── -->
+<div class="row g-3 mb-3">
+  <div class="col-md-8">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-chart-line me-2 text-info"></i>Patent Activity Trend
+      </div>
+      <div class="card-body">
+        <img src="data:image/png;base64,{{ charts.patent_line }}" class="chart-img" alt="Patent Trend"/>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-chart-bar me-2 text-warning"></i>Demand by Country
+      </div>
+      <div class="card-body">
+        <img src="data:image/png;base64,{{ charts.country_bar }}" class="chart-img" alt="Country Bar"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts Row 3 ───────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-graduation-cap me-2 text-secondary"></i>Growth Rate by Education
+      </div>
+      <div class="card-body">
+        <img src="data:image/png;base64,{{ charts.edu_bar }}" class="chart-img" alt="Education Bar"/>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-chart-area me-2 text-danger"></i>Demand Score Distribution
+      </div>
+      <div class="card-body">
+        <img src="data:image/png;base64,{{ charts.demand_hist }}" class="chart-img" alt="Demand Histogram"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Top Jobs Table ─────────────────────────────────── -->
+<div class="card mb-2">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="fas fa-trophy me-2 text-warning"></i>Top 10 In-Demand Jobs</span>
+    <a href="{% url 'dataset_app:list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th><th>Job Title</th><th>Avg Demand Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in top_jobs %}
+        <tr>
+          <td><span class="badge bg-primary rounded-pill">{{ forloop.counter }}</span></td>
+          <td class="fw-semibold">{{ job.job_title }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:6px;">
+                <div class="progress-bar bg-primary" style="width:{% widthratio job.avg_score 1 100 %}%"></div>
+              </div>
+              <small class="text-muted">{{ job.avg_score }}</small>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

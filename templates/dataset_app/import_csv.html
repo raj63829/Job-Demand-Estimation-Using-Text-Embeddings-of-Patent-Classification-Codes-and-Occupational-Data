@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Import CSV{% endblock %}
+{% block page_title %}Import Dataset{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    {% if messages %}
+      {% for msg in messages %}
+      <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-upload me-2 text-primary"></i>Import job_demand_estimation_dataset_60k.csv
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info d-flex align-items-start gap-2">
+          <i class="fas fa-info-circle mt-1"></i>
+          <div>
+            <strong>Current DB Records:</strong> {{ record_count }}<br/>
+            Place the CSV at <code>datasets/job_demand_estimation_dataset_60k.csv</code> inside the project root, then click <em>Import</em>. Duplicate records are skipped automatically.
+          </div>
+        </div>
+
+        <ul class="list-group list-group-flush mb-3">
+          <li class="list-group-item d-flex justify-content-between small">
+            <span>Total rows in CSV</span><strong>60,000</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between small">
+            <span>Columns</span><strong>17</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between small">
+            <span>Already imported</span><strong>{{ record_count }}</strong>
+          </li>
+        </ul>
+
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fas fa-database me-2"></i>Import CSV into Database
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{% url 'dataset_app:list' %}" class="text-decoration-none small text-muted">
+        <i class="fas fa-arrow-left me-1"></i>Back to Dataset Browser
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

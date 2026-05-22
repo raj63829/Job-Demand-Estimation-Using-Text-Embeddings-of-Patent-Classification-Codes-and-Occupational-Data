@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Training Results{% endblock %}
+{% block page_title %}Model Training Results{% endblock %}
+
+{% block content %}
+
+<!-- ── Success Banner ─────────────────────────────────── -->
+<div class="alert alert-success d-flex align-items-center gap-2 mb-4">
+  <i class="fas fa-check-circle fs-5"></i>
+  <div>
+    <strong>Training Complete!</strong>
+    Best model: <span class="fw-bold text-success">{{ best_model }}</span> &nbsp;·&nbsp;
+    This model has been saved for predictions.
+  </div>
+</div>
+
+<!-- ── Metrics Summary Table ──────────────────────────── -->
+<div class="card mb-4">
+  <div class="card-header">
+    <i class="fas fa-table me-2 text-primary"></i>Model Performance Summary
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy (%)</th>
+          <th>Precision (%)</th>
+          <th>Recall (%)</th>
+          <th>F1-Score (%)</th>
+          <th>Train Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in model_table %}
+        <tr class="model-row {% if row.name == best_model %}table-success{% endif %}">
+          <td class="fw-semibold">
+            {{ row.name }}
+            {% if row.name == best_model %}<span class="badge bg-success ms-1">Best</span>{% endif %}
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:6px;min-width:55px;">
+                <div class="progress-bar bg-primary" style="width:{{ row.accuracy }}%"></div>
+              </div>
+              <small class="fw-bold">{{ row.accuracy }}%</small>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:6px;min-width:55px;">
+                <div class="progress-bar bg-info" style="width:{{ row.precision }}%"></div>
+              </div>
+              <small>{{ row.precision }}%</small>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:6px;min-width:55px;">
+                <div class="progress-bar bg-warning" style="width:{{ row.recall }}%"></div>
+              </div>
+              <small>{{ row.recall }}%</small>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:6px;min-width:55px;">
+                <div class="progress-bar bg-success" style="width:{{ row.f1 }}%"></div>
+              </div>
+              <small>{{ row.f1 }}%</small>
+            </div>
+          </td>
+          <td><small>{{ row.training_seconds }}s</small></td>
+          <td>
+            {% if row.accuracy >= 80 %}
+              <span class="badge bg-success">Excellent</span>
+            {% elif row.accuracy >= 70 %}
+              <span class="badge bg-primary">Good</span>
+            {% else %}
+              <span class="badge bg-secondary">Fair</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Model Comparison Charts ────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-md-7">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-chart-bar me-2 text-primary"></i>Model Comparison – Bar Chart
+      </div>
+      <div class="card-body">
+        <img src="data:image/png;base64,{{ comparison_bar }}" class="chart-img" alt="Bar comparison"/>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="fas fa-chart-line me-2 text-info"></i>Model Comparison – Line Graph
+      </div>
+      <div class="card-body">
+        <img src="data:image/png;base64,{{ comparison_line }}" class="chart-img" alt="Line comparison"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Feature Importance ─────────────────────────────── -->
+{% if feature_imp %}
+<div class="card mb-4">
+  <div class="card-header">
+    <i class="fas fa-ranking-star me-2 text-warning"></i>Feature Importance (Random Forest)
+  </div>
+  <div class="card-body">
+    <img src="data:image/png;base64,{{ feature_imp }}" class="chart-img" alt="Feature Importance"/>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Confusion Matrices ─────────────────────────────── -->
+<h5 class="fw-bold mb-3"><i class="fas fa-grid me-2 text-secondary"></i>Confusion Matrices</h5>
+<div class="row g-3 mb-4">
+  {% for name, img in confusion_charts.items %}
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header text-center small fw-semibold">{{ name }}</div>
+      <div class="card-body p-2">
+        <img src="data:image/png;base64,{{ img }}" class="chart-img" alt="Confusion {{ name }}"/>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ── Action Buttons ─────────────────────────────────── -->
+<div class="d-flex gap-2 flex-wrap">
+  <a href="{% url 'prediction_app:predict' %}" class="btn btn-primary">
+    <i class="fas fa-magic me-2"></i>Make a Prediction
+  </a>
+  <a href="{% url 'prediction_app:train' %}" class="btn btn-outline-secondary">
+    <i class="fas fa-redo me-2"></i>Re-train Models
+  </a>
+  <a href="{% url 'dashboard:home' %}" class="btn btn-outline-primary">
+    <i class="fas fa-home me-2"></i>Dashboard
+  </a>
+</div>
+
+{% endblock %}

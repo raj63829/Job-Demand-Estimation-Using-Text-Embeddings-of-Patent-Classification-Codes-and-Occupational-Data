@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Predict Job Demand{% endblock %}
+{% block page_title %}Predict Job Demand{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- ── Form Panel ────────────────────────────────────── -->
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header fw-semibold">
+        <i class="fas fa-sliders me-2 text-primary"></i>Input Features
+      </div>
+      <div class="card-body">
+        {% if error %}
+          <div class="alert alert-danger small">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Technology Domain</label>
+            <select name="technology_domain" class="form-select form-select-sm">
+              {% for td in tech_domains %}
+              <option value="{{ td }}" {% if post_data.technology_domain == td %}selected{% endif %}>{{ td }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Country / Region</label>
+            <select name="country_region" class="form-select form-select-sm">
+              {% for c in countries %}
+              <option value="{{ c }}" {% if post_data.country_region == c %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Required Education</label>
+            <select name="required_education" class="form-select form-select-sm">
+              {% for e in educations %}
+              <option value="{{ e }}" {% if post_data.required_education == e %}selected{% endif %}>{{ e }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Job Relevance Type</label>
+            <select name="job_relevance_type" class="form-select form-select-sm">
+              {% for r in relevance_types %}
+              <option value="{{ r }}" {% if post_data.job_relevance_type == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Patent Year</label>
+              <input type="number" name="patent_year" class="form-control form-control-sm"
+                     value="{{ post_data.patent_year|default:'2022' }}" min="2000" max="2030"/>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Patent Frequency</label>
+              <input type="number" name="yearly_patent_frequency" class="form-control form-control-sm"
+                     value="{{ post_data.yearly_patent_frequency|default:'50' }}" min="1"/>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Embedding Similarity <small class="text-muted">(0–1)</small></label>
+              <input type="number" name="embedding_similarity" class="form-control form-control-sm"
+                     value="{{ post_data.embedding_similarity|default:'0.65' }}" step="0.01" min="0" max="1"/>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Growth Rate <small class="text-muted">(e.g. 0.08)</small></label>
+              <input type="number" name="employment_growth_rate" class="form-control form-control-sm"
+                     value="{{ post_data.employment_growth_rate|default:'0.08' }}" step="0.001"/>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Average Salary (USD)</label>
+            <input type="number" name="average_salary_usd" class="form-control form-control-sm"
+                   value="{{ post_data.average_salary_usd|default:'85000' }}" min="0"/>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fas fa-magic me-2"></i>Predict Demand
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Result Panel ───────────────────────────────────── -->
+  <div class="col-md-7 d-flex flex-column gap-3">
+
+    {% if result %}
+    <div class="card {% if result.prediction == 1 %}result-high{% else %}result-low{% endif %}">
+      <div class="card-body text-center py-4">
+        <div style="font-size:3rem;" class="mb-2">
+          {% if result.prediction == 1 %}🚀{% else %}📊{% endif %}
+        </div>
+        <h3 class="fw-bold
+          {% if result.prediction == 1 %}text-success{% else %}text-warning{% endif %}">
+          {{ result.label }}
+        </h3>
+        <p class="text-muted mb-2">Model confidence</p>
+        <div class="progress mx-auto mb-2" style="height:14px;max-width:340px;">
+          <div class="progress-bar
+            {% if result.prediction == 1 %}bg-success{% else %}bg-warning{% endif %}"
+               style="width:{{ result.confidence }}%;font-size:.8rem;line-height:14px;">
+            {{ result.confidence }}%
+          </div>
+        </div>
+        <p class="small text-muted mt-1">Predicted using <strong>{{ result.model_name }}</strong> classifier</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header small fw-semibold"><i class="fas fa-info-circle me-2"></i>What does this mean?</div>
+      <div class="card-body small text-muted">
+        {% if result.prediction == 1 %}
+        <p>This job profile shows <strong class="text-success">High Demand</strong> characteristics. Based on the input patent activity, salary level, growth rate, and technology domain, the model predicts strong future employment demand in this area.</p>
+        <p class="mb-0"><strong>Recommended action:</strong> Consider upskilling in this technology domain. The patent frequency and growth rate signals suggest expanding opportunities.</p>
+        {% else %}
+        <p>This job profile shows <strong class="text-warning">Low Demand</strong> characteristics. The combination of the input features suggests moderate or declining demand in this area.</p>
+        <p class="mb-0"><strong>Recommended action:</strong> Explore adjacent technology domains with higher patent activity or consider higher education levels to improve job prospects.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="card h-100 d-flex align-items-center justify-content-center" style="min-height:280px;">
+      <div class="text-center text-muted p-4">
+        <i class="fas fa-robot" style="font-size:3rem;color:#E2E8F0;"></i>
+        <h5 class="mt-3 text-muted">Awaiting Input</h5>
+        <p class="small">Fill in the feature form on the left and click <em>Predict Demand</em> to get a prediction from the trained best model.</p>
+        {% if not error %}
+        <p class="small">
+          <i class="fas fa-info-circle me-1 text-info"></i>
+          Make sure you have <a href="{% url 'prediction_app:train' %}">trained the models</a> first.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

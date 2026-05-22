@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Record #{{ record.record_id }}{% endblock %}
+{% block page_title %}Record Detail{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="fas fa-file-alt me-2 text-primary"></i>Patent Information</div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <tr><th class="text-muted small w-45">Patent ID</th><td class="font-monospace">{{ record.patent_id }}</td></tr>
+          <tr><th class="text-muted small">Patent Year</th><td>{{ record.patent_year }}</td></tr>
+          <tr><th class="text-muted small">CPC Code</th><td><span class="badge bg-secondary">{{ record.cpc_code }}</span></td></tr>
+          <tr><th class="text-muted small">CPC Description</th><td class="small">{{ record.cpc_description }}</td></tr>
+          <tr><th class="text-muted small">Patent Frequency</th><td>{{ record.yearly_patent_frequency }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="fas fa-briefcase me-2 text-success"></i>Job Information</div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <tr><th class="text-muted small w-45">Job Title</th><td class="fw-semibold">{{ record.job_title }}</td></tr>
+          <tr><th class="text-muted small">Technology Domain</th><td><span class="badge bg-primary">{{ record.technology_domain }}</span></td></tr>
+          <tr><th class="text-muted small">Relevance Type</th><td>{{ record.job_relevance_type }}</td></tr>
+          <tr><th class="text-muted small">Required Education</th><td>{{ record.required_education }}</td></tr>
+          <tr><th class="text-muted small">Country/Region</th><td>{{ record.country_region }}</td></tr>
+          <tr><th class="text-muted small">Task Description</th><td class="small">{{ record.task_description }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold"><i class="fas fa-chart-bar me-2 text-warning"></i>Demand Metrics</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="metric-chip">
+              <div class="val text-primary">{{ record.estimated_job_demand_score|floatformat:4 }}</div>
+              <div class="lbl">Demand Score</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="metric-chip">
+              <div class="val text-success">${{ record.average_salary_usd|floatformat:"0" }}</div>
+              <div class="lbl">Avg Salary</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="metric-chip">
+              <div class="val text-info">{{ record.employment_growth_rate|floatformat:3 }}</div>
+              <div class="lbl">Growth Rate</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="metric-chip">
+              <div class="val text-warning">{{ record.embedding_similarity|floatformat:4 }}</div>
+              <div class="lbl">Embedding Similarity</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <a href="{% url 'dataset_app:list' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="fas fa-arrow-left me-1"></i>Back to List
+    </a>
+  </div>
+</div>
+{% endblock %}

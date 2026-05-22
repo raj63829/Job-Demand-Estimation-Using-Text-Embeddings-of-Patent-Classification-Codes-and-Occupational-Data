@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <span class="text-white fs-4 fw-bold">{{ request.user.username|first|upper }}</span>
+        </div>
+        <div>
+          <h4 class="mb-0 fw-bold">{{ request.user.username }}</h4>
+          <span class="text-muted small">{{ request.user.email|default:"—" }}</span>
+        </div>
+      </div>
+      <table class="table table-sm">
+        <tr><th class="text-muted small w-40">Department</th><td>{{ profile.department|default:"—" }}</td></tr>
+        <tr><th class="text-muted small">Roll Number</th><td>{{ profile.roll_number|default:"—" }}</td></tr>
+        <tr><th class="text-muted small">Joined</th><td>{{ profile.created_at|date:"d M Y" }}</td></tr>
+        <tr><th class="text-muted small">Role</th>
+          <td>
+            {% if request.user.is_superuser %}
+              <span class="badge bg-danger">Super Admin</span>
+            {% elif profile.is_admin %}
+              <span class="badge bg-warning">Admin</span>
+            {% else %}
+              <span class="badge bg-primary">Student</span>
+            {% endif %}
+          </td>
+        </tr>
+      </table>
+      <a href="{% url 'dashboard:home' %}" class="btn btn-primary btn-sm mt-2">
+        <i class="fas fa-home me-1"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

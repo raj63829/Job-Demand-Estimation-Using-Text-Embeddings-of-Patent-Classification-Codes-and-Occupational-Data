@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Analytics – JobDemand AI{% endblock %}
+{% block page_title %}Detailed Analytics{% endblock %}
+
+{% block content %}
+
+<!-- ── Chart Row ──────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="fas fa-chart-pie me-2 text-primary"></i>Technology Distribution</div>
+      <div class="card-body"><img src="data:image/png;base64,{{ charts.tech_pie }}" class="chart-img"/></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="fas fa-chart-line me-2 text-info"></i>Patent Activity Trend</div>
+      <div class="card-body"><img src="data:image/png;base64,{{ charts.patent_line }}" class="chart-img"/></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="fas fa-chart-bar me-2 text-success"></i>Average Salary by Tech Domain</div>
+      <div class="card-body"><img src="data:image/png;base64,{{ charts.salary_bar }}" class="chart-img"/></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="fas fa-graduation-cap me-2 text-secondary"></i>Growth by Education</div>
+      <div class="card-body"><img src="data:image/png;base64,{{ charts.edu_bar }}" class="chart-img"/></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card h-100">
+      <div class="card-header"><i class="fas fa-globe me-2 text-warning"></i>Job Demand by Country</div>
+      <div class="card-body"><img src="data:image/png;base64,{{ charts.country_bar }}" class="chart-img"/></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Tech Domain Stats Table ───────────────────────── -->
+<div class="card mb-4">
+  <div class="card-header"><i class="fas fa-table me-2 text-primary"></i>Technology Domain Statistics</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Domain</th><th>Records</th>
+          <th>Avg Demand Score</th><th>Avg Salary (USD)</th><th>Avg Growth Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in tech_stats %}
+        <tr>
+          <td><span class="fw-semibold">{{ row.technology_domain }}</span></td>
+          <td>{{ row.records }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:5px;min-width:60px;">
+                <div class="progress-bar bg-primary" style="width:{% widthratio row.avg_demand 1 100 %}%"></div>
+              </div>
+              <small>{{ row.avg_demand }}</small>
+            </div>
+          </td>
+          <td>${{ row.avg_salary|floatformat:"0" }}</td>
+          <td>
+            <span class="badge bg-success-subtle text-success">{{ row.avg_growth }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Year-over-Year Table ───────────────────────────── -->
+<div class="card">
+  <div class="card-header"><i class="fas fa-calendar-alt me-2 text-info"></i>Year-over-Year Demand & Growth</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Year</th><th>Avg Demand Score</th><th>Avg Growth Rate</th></tr>
+      </thead>
+      <tbody>
+        {% for row in yoy %}
+        <tr>
+          <td class="fw-semibold">{{ row.patent_year }}</td>
+          <td>{{ row.avg_demand }}</td>
+          <td>{{ row.avg_growth }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
